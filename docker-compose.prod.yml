@@ -11,6 +11,14 @@ services:
     image: postgres:latest
     container_name: mai25ma_postgres
     restart: always
+    # Healthy when Postgres accepts connections.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "user", "-d", "main_database"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
     environment:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?saknas i .env}
@@ -26,6 +34,16 @@ services:
     image: dpage/pgadmin4
     container_name: mai25ma_pgadmin
     restart: always
+    # Healthy when pgAdmin answers its own ping page.
+    # Checked every 2 s while starting: Traefik routes nothing to a container until its first
+    # check passes.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/misc/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@example.com
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?saknas i .env}
@@ -97,6 +115,16 @@ services:
     image: adminer:latest
     container_name: mai25ma_adminer
     restart: always
+    # Healthy when Adminer serves its login page.
+    # Checked every 2 s while starting: Traefik routes nothing to a container until its first
+    # check passes.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 2s
     environment:
       ADMINER_DEFAULT_SERVER: mysql_db
     ports:
