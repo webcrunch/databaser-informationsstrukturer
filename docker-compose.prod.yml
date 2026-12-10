@@ -68,6 +68,15 @@ services:
     image: mysql:8.0
     container_name: project_b_mysql
     restart: always
+    # Frisk när servern svarar. mysqladmin ping lyckas även utan lösenord (ett nekat konto betyder
+    # ändå att servern lever), så inget lösenord hamnar i healthcheckens kommandorad.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
     environment:
       MYSQL_ROOT_PASSWORD: ${PROJECT_B_ROOT_PASSWORD:?saknas i .env}
       MYSQL_DATABASE: project_b_db
